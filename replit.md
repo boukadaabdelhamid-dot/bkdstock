@@ -2,26 +2,25 @@
 
 ## Overview
 
-pnpm workspace monorepo using TypeScript. Each package manages its own dependencies.
+This workspace contains a pnpm monorepo plus a standalone Python/tkinter BKDSTOCK correction file.
 
-## Stack
+## Current standalone deliverable
 
-- **Monorepo tool**: pnpm workspaces
-- **Node.js version**: 24
-- **Package manager**: pnpm
-- **TypeScript version**: 5.9
-- **API framework**: Express 5
-- **Database**: PostgreSQL + Drizzle ORM
-- **Validation**: Zod (`zod/v4`), `drizzle-zod`
-- **API codegen**: Orval (from OpenAPI spec)
-- **Build**: esbuild (CJS bundle)
+- `bkdstock_corrige.py` is the corrected BKDSTOCK desktop application copied from the attached original source.
+- The original uploaded source remains in `attached_assets/Pasted--BKDSTOCK-Application-de-Gest-1776442351642_1776442351647.txt`.
 
-## Key Commands
+## BKDSTOCK changes
 
-- `pnpm run typecheck` — full typecheck across all packages
-- `pnpm run build` — typecheck + build all packages
-- `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from OpenAPI spec
-- `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
-- `pnpm --filter @workspace/api-server run dev` — run API server locally
+- Added charges, inventory, store settings, TVA option, and fiche history tables.
+- Added menu pages for Charges, Inventaire, and Paramètres.
+- Disabled dashboard access for non-admin roles.
+- Added purchase-cost hiding for non-admin users in product and stock lists.
+- Added caisse balance display and price masking in the sales screen.
+- Added TVA handling on sales and invoice/ticket output.
+- Enhanced invoice/ticket output with store contact settings and formatted numbers without comma thousands separators.
+- Added top products and top clients by profit in reports.
 
-See the `pnpm-workspace` skill for workspace structure, TypeScript setup, and package details.
+## Validation
+
+- `bkdstock_corrige.py` was checked with Python syntax compilation using a temporary Python environment.
+- Module import was also checked using a Tk-enabled Python environment.
