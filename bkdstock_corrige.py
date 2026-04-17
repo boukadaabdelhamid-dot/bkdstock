@@ -3337,7 +3337,7 @@ class App(App):
         tk.Label(logo_frame, text=APP_NAME, font=("Segoe UI", 14, "bold"), bg=COLORS["dark"], fg="white").pack()
         tk.Label(logo_frame, text=self.current_user["role"], font=("Segoe UI", 8), bg=COLORS["dark"], fg=COLORS["text_light"]).pack()
         tk.Frame(self.sidebar, bg="#334155", height=1).pack(fill="x", pady=(0, 6))
-        all_menus = [("🏠", "Tableau de Bord", "dashboard"), ("📦", "Produits", "produits"), ("🏷️", "Catégories", "categories"), ("⭐", "Marques", "marques"), ("🏭", "Fournisseurs", "fournisseurs"), ("🛍️", "Achats", "achats"), ("👥", "Clients", "clients"), ("🛒", "Nouvelle Vente", "nouvelle_vente"), ("📋", "Historique", "historique"), ("📊", "Stock", "stock"), ("🧮", "Inventaire", "inventaire"), ("💰", "Caisse", "caisse"), ("💸", "Charges", "charges"), ("👨‍💼", "Employés", "employes"), ("📈", "Rapports", "rapports"), ("⚙️", "Paramètres", "parametres")]
+        all_menus = [("🏠", "Tableau de Bord", "dashboard"), ("📦", "Produits", "produits"), ("🏷️", "Catégories", "categories"), ("⭐", "Marques", "marques"), ("🏭", "Fournisseurs", "fournisseurs"), ("👨‍💼", "Employés", "employes"), ("🛍️", "Achats", "achats"), ("👥", "Clients", "clients"), ("🛒", "Nouvelle Vente", "nouvelle_vente"), ("📋", "Historique", "historique"), ("📊", "Stock", "stock"), ("🧮", "Inventaire", "inventaire"), ("💰", "Caisse", "caisse"), ("💸", "Charges", "charges"), ("📈", "Rapports", "rapports"), ("⚙️", "Paramètres", "parametres")]
         allowed = get_allowed_pages(self.current_user["role"])
         self.nav_buttons = {}
         for icon, label, page_id in all_menus:
