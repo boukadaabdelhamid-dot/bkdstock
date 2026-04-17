@@ -3338,16 +3338,42 @@ class App(App):
         tk.Label(logo_frame, text=self.current_user["role"], font=("Segoe UI", 8), bg=COLORS["dark"], fg=COLORS["text_light"]).pack()
         tk.Frame(self.sidebar, bg="#334155", height=1).pack(fill="x", pady=(0, 6))
         all_menus = [("🏠", "Tableau de Bord", "dashboard"), ("📦", "Produits", "produits"), ("🏷️", "Catégories", "categories"), ("⭐", "Marques", "marques"), ("🏭", "Fournisseurs", "fournisseurs"), ("👨‍💼", "Employés", "employes"), ("🛍️", "Achats", "achats"), ("👥", "Clients", "clients"), ("🛒", "Nouvelle Vente", "nouvelle_vente"), ("📋", "Historique", "historique"), ("📊", "Stock", "stock"), ("🧮", "Inventaire", "inventaire"), ("💰", "Caisse", "caisse"), ("💸", "Charges", "charges"), ("📈", "Rapports", "rapports"), ("⚙️", "Paramètres", "parametres")]
+        nav_canvas = tk.Canvas(self.sidebar, bg=COLORS["sidebar"], highlightthickness=0, bd=0)
+        nav_scroll = ttk.Scrollbar(self.sidebar, orient="vertical", command=nav_canvas.yview)
+        self.nav_container = tk.Frame(nav_canvas, bg=COLORS["sidebar"])
+        nav_canvas.create_window((0, 0), window=self.nav_container, anchor="nw", width=212)
+        nav_canvas.configure(yscrollcommand=nav_scroll.set)
+        self.nav_container.bind("<Configure>", lambda e: nav_canvas.configure(scrollregion=nav_canvas.bbox("all")))
+        nav_canvas.pack(side="left", fill="both", expand=True)
+        nav_scroll.pack(side="right", fill="y")
+        nav_canvas.bind_all("<MouseWheel>", lambda e: nav_canvas.yview_scroll(int(-1 * (e.delta / 120)), "units"))
         allowed = get_allowed_pages(self.current_user["role"])
         self.nav_buttons = {}
         for icon, label, page_id in all_menus:
             if page_id in allowed:
                 self.nav_buttons[page_id] = self._make_nav_btn(icon, label, page_id)
-        tk.Frame(self.sidebar, bg=COLORS["sidebar"]).pack(fill="both", expand=True)
         bottom = tk.Frame(self.sidebar, bg=COLORS["dark"])
         bottom.pack(fill="x", side="bottom")
         tk.Label(bottom, text=f"👤 {self.current_user['nom']}", font=("Segoe UI", 9, "bold"), bg=COLORS["dark"], fg="white").pack(pady=(6, 0))
         tk.Button(bottom, text="Déconnexion", font=("Segoe UI", 9), bg=COLORS["accent"], fg="white", relief="flat", cursor="hand2", command=self._logout).pack(fill="x", padx=8, pady=6)
+
+    def _make_nav_btn(self, icon, label, page_id):
+        parent = getattr(self, "nav_container", self.sidebar)
+        frame = tk.Frame(parent, bg=COLORS["sidebar"], cursor="hand2")
+        frame.pack(fill="x", padx=4, pady=0)
+        icon_l = tk.Label(frame, text=icon, font=("Segoe UI", 12), bg=COLORS["sidebar"], fg="white", width=3)
+        icon_l.pack(side="left", padx=(6, 3), pady=6)
+        text_l = tk.Label(frame, text=label, font=("Segoe UI", 9), bg=COLORS["sidebar"], fg=COLORS["text_light"], anchor="w")
+        text_l.pack(side="left", fill="x", expand=True)
+        def click(_=None):
+            self._show_page(page_id)
+        for w in (frame, icon_l, text_l):
+            w.bind("<Button-1>", click)
+            w.bind("<Enter>", lambda e, f=frame, i=icon_l, t=text_l: self._nav_hover(f, i, t, True))
+            w.bind("<Leave>", lambda e, f=frame, i=icon_l, t=text_l: self._nav_hover(f, i, t, False))
+        frame._icon_l = icon_l
+        frame._text_l = text_l
+        return frame
 
     def _show_page(self, page_id):
         allowed = get_allowed_pages(self.current_user["role"])
