@@ -22,10 +22,12 @@ import json
 import tempfile
 import subprocess
 import sys
+from desktop_update import check_for_updates, configure_pilot_code
 
 DB_FILE = "bkdstock.db"
 DEVISE = "DA"
 APP_NAME = "BKDSTOCK"
+APP_VERSION = "1.0.0"
 
 ALL_PAGES = [
     ("dashboard",      "🏠 Tableau de Bord"),
@@ -328,8 +330,8 @@ COLORS = {
 class LoginWindow(tk.Tk):
     def __init__(self):
         super().__init__()
-        self.title(f"🔐 {APP_NAME} — Connexion")
-        self.geometry("420x480")
+        self.title(f"🔐 {APP_NAME} — v{APP_VERSION} — Connexion")
+        self.geometry("420x540")
         self.resizable(False, False)
         self.configure(bg=COLORS["dark"])
         self.logged_user = None
@@ -360,6 +362,27 @@ class LoginWindow(tk.Tk):
         tk.Button(form, text="Se connecter", font=("Segoe UI", 11, "bold"),
                   bg=COLORS["secondary"], fg="white", relief="flat", pady=10, cursor="hand2",
                   command=self._login).pack(fill="x")
+
+        update_actions = tk.Frame(self, bg=COLORS["dark"])
+        update_actions.pack(fill="x", padx=40, pady=(8, 0))
+        tk.Button(
+            update_actions,
+            text="Rechercher les mises à jour",
+            command=lambda: check_for_updates(self, APP_VERSION, manual=True),
+            bg=COLORS["dark"],
+            fg=COLORS["text_light"],
+            relief="flat",
+            cursor="hand2",
+        ).pack(side="left", expand=True)
+        tk.Button(
+            update_actions,
+            text="Code d'accès testeur",
+            command=lambda: configure_pilot_code(self),
+            bg=COLORS["dark"],
+            fg=COLORS["text_light"],
+            relief="flat",
+            cursor="hand2",
+        ).pack(side="left", expand=True)
 
         tk.Label(self, text="admin / admin123  (par défaut)", font=("Segoe UI", 9),
                  bg=COLORS["dark"], fg=COLORS["text_light"]).pack(pady=12)
@@ -392,13 +415,14 @@ class App(tk.Tk):
     def __init__(self, user):
         super().__init__()
         self.current_user = user
-        self.title(f"📦 {APP_NAME} — {user['nom']} ({user['role']})")
+        self.title(f"📦 {APP_NAME} — v{APP_VERSION} — {user['nom']} ({user['role']})")
         self.geometry("1366x780")
         self.minsize(1100, 680)
         self.configure(bg=COLORS["primary"])
         self._setup_style()
         self._build_ui()
         self._show_page("dashboard")
+        self.after(1600, lambda: check_for_updates(self, APP_VERSION, manual=False))
 
     def _setup_style(self):
         style = ttk.Style(self)
@@ -473,6 +497,26 @@ class App(tk.Tk):
         bottom.pack(fill="x", side="bottom")
         tk.Label(bottom, text=f"👤 {self.current_user['nom']}", font=("Segoe UI", 9, "bold"),
                  bg=COLORS["dark"], fg="white").pack(pady=(6, 0))
+        tk.Button(
+            bottom,
+            text="Rechercher les mises à jour",
+            font=("Segoe UI", 8),
+            bg=COLORS["dark"],
+            fg=COLORS["text_light"],
+            relief="flat",
+            cursor="hand2",
+            command=lambda: check_for_updates(self, APP_VERSION, manual=True),
+        ).pack(fill="x", padx=8, pady=(3, 0))
+        tk.Button(
+            bottom,
+            text="Code d'accès testeur",
+            font=("Segoe UI", 8),
+            bg=COLORS["dark"],
+            fg=COLORS["text_light"],
+            relief="flat",
+            cursor="hand2",
+            command=lambda: configure_pilot_code(self),
+        ).pack(fill="x", padx=8, pady=(0, 3))
         tk.Button(bottom, text="🚪 Déconnexion", font=("Segoe UI", 9),
                   bg=COLORS["accent"], fg="white", relief="flat", cursor="hand2",
                   command=self._logout).pack(fill="x", padx=8, pady=6)
